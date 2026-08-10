@@ -273,26 +273,18 @@ service cloud.firestore {
       allow delete: if isOwner(existing().userId) || isAdmin();
     }
 
-    match /reports/{reportId} {
+    match /trends/{trendId} {
       allow read: if isOwner(existing().userId) || isAdmin();
       allow create: if isSignedIn() && isOwner(incoming().userId);
-      allow update: if false;
+      allow update: if (isOwner(existing().userId) && incoming().userId == existing().userId) || isAdmin();
       allow delete: if isOwner(existing().userId) || isAdmin();
     }
 
-    // Document ID == uid for per-user singleton settings docs.
-    match /privacy_settings/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isOwner(userId) || isAdmin();
-    }
-
-    match /currencies/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isOwner(userId) || isAdmin();
+    match /cashflow/{cashflowId} {
+      allow read: if isOwner(existing().userId) || isAdmin();
+      allow create: if isSignedIn() && isOwner(incoming().userId);
+      allow update: if (isOwner(existing().userId) && incoming().userId == existing().userId) || isAdmin();
+      allow delete: if isOwner(existing().userId) || isAdmin();
     }
   }
 }
